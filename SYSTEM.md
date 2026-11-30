@@ -72,7 +72,7 @@ the call instead of silently degrading a trained model). **Unknown gate
 types fail closed**; a config referencing an unimplemented gate refuses,
 never skips. Custom gate implementations join via the hook system.
 
-### 5. Stage executor (`runner/stages.py`): the five measured shapes
+### 5. Stage executor (`runner/stages.py`): five model shapes plus one deterministic shape
 
 | mode | shape |
 |---|---|
@@ -81,11 +81,31 @@ never skips. Custom gate implementations join via the hook system.
 | `sequential-passes` | one seat runs its declared `passes` in order; per-pass records + a joined artifact |
 | `single` | one seat, one call |
 | `parallel-consolidate` | seats run concurrently; non-duplicate findings join (content-hash dedupe) |
+| `command` | one deterministic shell step: the stage's `command:` string runs from the run root; no route, no token, no model call |
 
 Per-seat prompt templates live in the route (`prompts.<stage>`; `*` is
 the fallthrough) with `{brief}`, `{other}`, `{draft}`, `{pass_name}` slots:
 the persona is config; the executor never hardcodes prose. Every mode
 records + writes artifacts identically.
+
+`command` is the one shape that is not a model call. It exists so a
+pipeline can put a deterministic step (a build, a linter, a fetch) between
+model stages and have it observed like any other stage. The law it carries:
+
+- It needs no `agent_routes` entry and no token env. The `agents:` list is
+  only the stage's artifact owner (`agents: [local]` is the convention); the
+  first entry names the artifact (`<stage>-<agent>.md`, or the `outputs`
+  override).
+- The artifact is stdout, with stderr appended when non-empty. The worklog
+  record carries `returncode` and omits `reasoning_len` and `finish`, which
+  only a model call has.
+- A non-zero exit fails the stage (`SystemExit` with the exit code and the
+  first 2000 characters of stderr) AFTER the artifact and worklog record are
+  written, so a failed run is still observable.
+- Gates still run first and before-stage / after-stage hooks still fire, as
+  for every mode. `command` must be a string; it runs through the shell, so
+  it is operator-authored config at the same trust level as a hook, never
+  prompt or model output. An argv list is not supported and is refused.
 
 ### 6. Hook system (`runner/hooks.py`): the ONE extension surface
 

@@ -1,4 +1,4 @@
-<!-- STATUS: VERIFIED 2026-10-24. Every error string below is quoted from runner/*.py source or captured from a live run; every flag was checked against the argparse definitions in runner/cli.py. -->
+<!-- STATUS: VERIFIED 2026-11-30. Every error string below is quoted from runner/*.py source or captured from a live run; every flag was checked against the argparse definitions in runner/cli.py. -->
 # RUNBOOK.md: the operator's reference
 
 The full command surface, every config key, the error strings and their
@@ -85,7 +85,8 @@ Top level (`runner/config.py:load_pipeline`): `defaults:`, `pipeline:`,
 | Key | Meaning |
 |---|---|
 | `agents: [<agent-id>, ...]` | REQUIRED for the stage to be executable; a block without `agents` is documentation the runner loads and ignores |
-| `mode` | `parallel` | `cross` | `sequential-passes` | `single` | `parallel-consolidate` (default `single`) |
+| `mode` | `parallel` | `cross` | `sequential-passes` | `single` | `parallel-consolidate` | `command` (default `single`) |
+| `command: <shell string>` | `mode: command` only: the string runs through the shell from the run root; needs no `agent_routes` entry and no token. A missing or non-string value fails with `stage '<name>': mode command needs a string `command:``. Non-zero exit fails the stage after the artifact and worklog record are written |
 | `gates: [<gate-name>, ...]` | deterministic gates run BEFORE any model spend |
 | `passes: [<pass-name>, ...]` | the passes `sequential-passes` walks in order |
 | `inputs` / `outputs` / `notes` | documentation for humans; the runner passes files explicitly via the CLI |
@@ -251,7 +252,7 @@ Symptom: the stage prints a record with `content_len: 0` and
 
 ### A stage produced the wrong artifact name
 
-Artifacts default to `<stage>-<agent>.md` (`parallel`, `cross`), or
+Artifacts default to `<stage>-<agent>.md` (`parallel`, `cross`, `command`), or
 `<stage>.md` (single, sequential-passes, consolidated). Override per
 agent with the stage's `outputs: [{artifact: <name>}]`. Names land inside
 the run root's artifacts dir; nothing outside the run root is written.

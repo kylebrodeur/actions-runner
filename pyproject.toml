@@ -1,7 +1,7 @@
 [project]
 name = "actions-runner"
-version = "0.1.1"
-description = "Config-driven local runner for agentic pipeline stages: routes, five stage shapes, deterministic gates before token spend, and a worklog with artifacts."
+version = "0.2.0"
+description = "Config-driven local runner for agentic pipeline stages: routes, five model stage shapes plus a deterministic command step, deterministic gates before token spend, and a worklog with artifacts."
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.27.0",

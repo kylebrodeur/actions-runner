@@ -19,7 +19,8 @@ multi-stage writing pipeline):
     pipeline:
       <stage-name>:
         agents: [<agent-id>, ...]      # whose routes serve this stage
-        mode: parallel | cross | sequential-passes | parallel-consolidate | single
+        mode: parallel | cross | sequential-passes | parallel-consolidate | single | command
+        command: <shell string>        # mode: command only; run from the config root, no route/token
         gates: [<gate-name>, ...]      # deterministic gates BEFORE tokens
         inputs: [...]                  # documentation for humans; the runner passes files explicitly
         outputs: [{artifact: <name>, ...}]

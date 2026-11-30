@@ -1,6 +1,6 @@
 """Stage executor: the declared stage -> mode-shaped model calls at agent routes.
 
-Modes (the four shapes measured in real pipelines):
+Modes (five model shapes plus one deterministic shape):
 
     parallel            every agent takes the SAME brief concurrently
     cross               each agent reads the OTHER's artifact and produces
@@ -10,6 +10,10 @@ Modes (the four shapes measured in real pipelines):
     single              one agent, one call
     parallel-consolidate  every agent runs concurrently; the runner joins
                         non-duplicate findings (dedupe by content hash)
+    command             one deterministic shell step (`command:` string, run
+                        from the config root); no route, no token, no model
+                        call. Non-zero exit fails the stage after the
+                        artifact and worklog record are written.
 
 The runner owns the SHAPES; the config owns the PERSONA (prompts live in
 agent_routes as templates, not hardcoded here). Prompt templates:
@@ -29,6 +33,8 @@ from __future__ import annotations
 
 import concurrent.futures
 import hashlib
+import subprocess
+import time
 from typing import Any
 
 from .calls import escalation_retry, stream_chat
@@ -208,9 +214,33 @@ def execute_stage(config: PipelineConfig, token: str, worklog: Any,
                            "reasoning_len": len(result["reasoning"]),
                            "content_len": len(result["content"])})
             print(f"{stage.name}: {result['seconds']}s -> {out.name}")
+    elif mode == "command":
+        # A deterministic shell step: no route, no token, no model call.
+        # The command string is operator-authored config (same trust level
+        # as hooks), run with the config root as cwd.
+        command = stage.raw.get("command")
+        if not isinstance(command, str) or not command.strip():
+            raise SystemExit(f"stage {stage.name!r}: mode command needs a string `command:`")
+        agent_id = stage.agents[0]
+        started = time.monotonic()
+        proc = subprocess.run(command, shell=True, cwd=config.root,
+                              capture_output=True, text=True)
+        elapsed = round(time.monotonic() - started, 3)
+        content = proc.stdout
+        if proc.stderr:
+            content += ("\n" if content and not content.endswith("\n") else "") + proc.stderr
+        results[agent_id] = {"content": content, "returncode": proc.returncode, "seconds": elapsed}
+        out = worklog.artifact(names.get(agent_id, f"{stage.name}-{agent_id}.md"), content)
+        worklog.write({"event": stage.name, "agent": agent_id, "mode": mode,
+                       "elapsed_seconds": elapsed, "content_len": len(content),
+                       "returncode": proc.returncode})
+        print(f"{stage.name}: {elapsed}s, exit {proc.returncode} -> {out.name}")
+        if proc.returncode != 0:
+            raise SystemExit(f"stage {stage.name!r}: command exited {proc.returncode}: "
+                             f"{proc.stderr.strip()[:2000]}")
     else:
         raise SystemExit(f"unknown stage mode {mode!r} (implemented: parallel, cross, "
-                         "sequential-passes, single, parallel-consolidate)")
+                         "sequential-passes, single, parallel-consolidate, command)")
 
     after_errors = registry.fire("after-stage", config, stage, results, ctx)
     for err in after_errors:

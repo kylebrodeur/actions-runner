@@ -17,9 +17,12 @@ This skill teaches the boundary:
    `gates:` never calls a model while a gate is red. Unknown gate types
    fail closed: a config naming an unimplemented gate type refuses to
    spend, never silently skips.
-3. **Stage modes are one of the five measured shapes:** parallel, cross,
-   sequential-passes, single, parallel-consolidate. A new shape needs
-   operating evidence, not a guess.
+3. **Stage modes are one of the measured shapes:** the five model shapes
+   (parallel, cross, sequential-passes, single, parallel-consolidate) or
+   the one deterministic shape, `command` (a shell string run from the
+   run root; no route, no token; non-zero exit fails the stage after the
+   artifact and worklog record land). A new shape needs operating
+   evidence, not a guess.
 4. **The worklog is the honesty layer.** Every call appends a JSONL
    record (elapsed, reasoning_len, content_len, finish); every artifact
    lands per-piece. Claims about what a run did are checked against the

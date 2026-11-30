@@ -2,7 +2,8 @@
 
 Config-driven local runner for agentic-actions pipelines: model seats at
 named endpoints, declared stages in measured shapes (parallel / cross /
-sequential-passes / single / parallel-consolidate), deterministic gates
+sequential-passes / single / parallel-consolidate, plus a deterministic
+`command` step), deterministic gates
 before any token spend, JSONL worklog + per-piece artifacts, and a
 human-gate apply that writes machine state but never prose.
 
@@ -68,4 +69,4 @@ siblings: [repo-guards](https://github.com/kylebrodeur/repo-guards)
 
 [examples/example-pipeline.yml](examples/example-pipeline.yml) is a
 complete translated example. Tests: `uv run pytest tests -q`
-(check date: 2026-10-24, 38 passing).
+(check date: 2026-11-30, 48 passing).

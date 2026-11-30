@@ -38,6 +38,11 @@ pipeline:
     gates: [dash-gate]
     outputs: [{artifact: review.md, advice: max-8-per-pass}]
 
+  fetch-sources:
+    agents: [local]                                 # artifact owner only: no route, no token
+    mode: command                                   # a deterministic shell step, run from the run root
+    command: "ls -1 notes | sort"                   # stdout becomes fetch-sources-local.md
+
   # --- documentation stages (no `agents`: NOT executable) ---
   handoff:
     to: human-gate
