@@ -35,7 +35,7 @@ family: independent, single-purpose repos. Siblings:
 ## Install
 
 ```bash
-uv tool install --from "git+https://github.com/kylebrodeur/actions-runner@v0.1.1" actions-runner
+uv tool install --from "git+https://github.com/kylebrodeur/actions-runner@v0.2.1" actions-runner
 # or run from a checkout: uv run arun ...
 ```
 

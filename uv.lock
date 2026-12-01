@@ -3,7 +3,7 @@ requires-python = ">=3.11"
 
 [[package]]
 name = "actions-runner"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

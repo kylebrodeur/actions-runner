@@ -240,7 +240,7 @@ from GitHub at a tag, which is the family's model for every kit except
 the control plane:
 
 ```bash
-uv tool install --from "git+https://github.com/kylebrodeur/actions-runner@v0.1.1" actions-runner
+uv tool install --from "git+https://github.com/kylebrodeur/actions-runner@v0.2.1" actions-runner
 ```
 
 The control plane, `ecp-toolkit`, is the family's one registry entry.
